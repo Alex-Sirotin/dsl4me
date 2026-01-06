@@ -1,0 +1,7 @@
+{
+  "name": "xstate-example",
+  "type": "module",
+  "dependencies": {
+    "xstate": "^4.38.2"
+  }
+}
