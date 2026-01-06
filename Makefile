@@ -1,16 +1,9 @@
-IMAGE_NAME = xstate-example
+.PHONY: xstate
 
-# Обычная сборка (с кэшем)
-build:
-	docker build -t $(IMAGE_NAME) .
+# Полная пересборка и запуск тестов XState
+xstate:
+	$(MAKE) -C engines/xstate run-container
 
-# Полная пересборка (без кэша)
-rebuild:
-	docker build --no-cache -t $(IMAGE_NAME) .
+xstate-run:
+	$(MAKE) -C engines/xstate run
 
-# Запуск контейнера
-run-container:
-	docker run --rm $(IMAGE_NAME)
-
-# Полный цикл: пересборка + запуск
-run: rebuild run-container
