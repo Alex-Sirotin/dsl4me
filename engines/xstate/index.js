@@ -1,16 +1,21 @@
 // index.js
 import { interpret } from "xstate";
-import { downloadMachine } from "./machine.js";
+import { createDownloadMachine } from "./machine.js";
 import { downloadService, validateService } from "./services.js";
 
-const service = interpret(
-  downloadMachine.withConfig({
-    services: {
+const machine = createDownloadMachine(
+  { 
+    maxAttempts: 5
+  },
+  { 
+    services: { 
       downloadService,
-      validateService
+      validateService 
     }
-  })
+  }
 );
+
+const service = interpret(machine);
 
 service.onTransition(state => {
   console.log("STATE:", state.value);

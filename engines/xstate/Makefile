@@ -9,8 +9,8 @@ rebuild:
 	docker build --no-cache -t $(IMAGE_NAME) .
 
 # Запуск контейнера
-run-container:
+test:
 	docker run --rm $(IMAGE_NAME)
 
 # Полный цикл: пересборка + запуск
-run: rebuild run-container
+run: rebuild test

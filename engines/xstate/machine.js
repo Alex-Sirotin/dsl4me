@@ -1,34 +1,48 @@
 // machine.js
-import { Machine } from "xstate";
+import { Machine, assign } from "xstate";
 
-export const downloadMachine = Machine({
-  id: "downloadProcess",
-  initial: "download",
+export const createDownloadMachine = ({ maxAttempts = 3 } = {}, options = {}) =>
+  Machine({
+    id: "downloadProcess",
+    initial: "download",
 
-  states: {
-    download: {
-      invoke: {
-        src: "downloadService",
-        onDone: "validate",
-        onError: "fail"
-      }
+    context: {
+      attempts: 0,
+      maxAttempts
     },
 
-    validate: {
-      invoke: {
-        src: "validateService",
-        onDone: "success",
-        onError: "retry"
-      }
-    },
+    states: {
+      download: {
+        invoke: {
+          src: "downloadService",
+          onDone: "validate",
+          onError: "fail"
+        },
+        entry: () => console.log("ENTER download")
+      },
 
-    retry: {
-      after: {
-        3000: "download"
-      }
-    },
+      validate: {
+        invoke: {
+          src: "validateService",
+          onDone: "success",
+          onError: "retry"
+        },
+        entry: () => console.log("ENTER validate")
+      },
 
-    success: { type: "final" },
-    fail: { type: "final" }
-  }
-});
+      retry: {
+        entry: [
+          assign({ attempts: (ctx) => ctx.attempts + 1 }), 
+          () => console.log("ENTER retry")
+        ],
+
+        always: [
+          { target: "fail", cond: (ctx) => ctx.attempts >= ctx.maxAttempts },
+          { target: "download" }
+        ]
+      },
+
+      success: { type: "final", entry: () => console.log("ENTER success") },
+      fail: { type: "final", entry: () => console.log("ENTER fail") }
+    }
+  }, options);
